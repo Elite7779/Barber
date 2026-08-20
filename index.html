@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Барбершоп — профессиональное управление записями клиентов, расписание и отчёты">
+  <title>Барбершоп — Управление записями</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-icon">✂</div>
+        <div class="header-info">
+          <span class="header-title">Барбершоп</span>
+          <span class="header-subtitle">Управление записями</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="settings-btn" title="Настройки">⚙</button>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main" id="main-content">
+
+      <!-- PAGE: SCHEDULE -->
+      <section class="page" id="page-schedule">
+        <div class="page-header">
+          <div class="page-header-left">
+            <span class="page-icon">📅</span>
+            <h1 class="page-title">Записи</h1>
+          </div>
+        </div>
+        <div class="week-nav">
+          <button class="week-btn" id="prev-week" aria-label="Предыдущая неделя">‹</button>
+          <span class="week-range" id="week-range"></span>
+          <button class="week-btn" id="next-week" aria-label="Следующая неделя">›</button>
+        </div>
+        <div class="schedule-outer">
+          <div class="schedule-wrapper">
+            <div class="schedule-grid" id="schedule-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: CLIENTS -->
+      <section class="page hidden" id="page-clients">
+        <div class="page-header">
+          <div class="page-header-left">
+            <span class="page-icon">👥</span>
+            <h1 class="page-title">Клиенты</h1>
+          </div>
+          <button class="btn-primary" id="add-client-btn">
+            <span>➕</span> Добавить
+          </button>
+        </div>
+        <div class="search-bar" id="clients-search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="client-search" placeholder="Поиск по имени или телефону..." autocomplete="off">
+        </div>
+        <div class="clients-list" id="clients-list"></div>
+      </section>
+
+      <!-- PAGE: REPORTS -->
+      <section class="page hidden" id="page-reports">
+        <div class="page-header">
+          <div class="page-header-left">
+            <span class="page-icon">📊</span>
+            <h1 class="page-title">Отчёты</h1>
+          </div>
+        </div>
+        <div class="report-date-selector">
+          <button class="week-btn" id="report-prev-day" aria-label="Предыдущий день">‹</button>
+          <span class="report-date-label" id="report-date-label"></span>
+          <button class="week-btn" id="report-next-day" aria-label="Следующий день">›</button>
+        </div>
+        <div class="report-stats" id="report-stats"></div>
+        <div class="report-section" id="report-section-attended">
+          <h2 class="section-title">✅ Пришедшие клиенты</h2>
+          <div id="report-attended"></div>
+        </div>
+        <div class="report-section" id="report-section-missed">
+          <h2 class="section-title">❌ Не пришедшие клиенты</h2>
+          <div id="report-missed"></div>
+        </div>
+        <div class="report-section" id="report-section-scheduled">
+          <h2 class="section-title">🕐 Запланированные</h2>
+          <div id="report-scheduled"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===== BOTTOM NAVIGATION ===== -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-page="schedule" id="nav-schedule">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Записи</span>
+      </button>
+      <button class="nav-btn" data-page="clients" id="nav-clients">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Клиенты</span>
+      </button>
+      <button class="nav-btn" data-page="reports" id="nav-reports">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Отчёты</span>
+      </button>
+    </nav>
+
+  </div><!-- /app -->
+
+  <!-- ===== MODAL: BOOK CLIENT ===== -->
+  <div class="modal-overlay hidden" id="modal-book" role="dialog" aria-modal="true" aria-label="Записать клиента">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">📅</span>
+          <h2 class="modal-title">Записать клиента</h2>
+        </div>
+        <button class="modal-close" id="modal-book-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="modal-subtitle" id="modal-book-time"></p>
+      <div class="search-bar" id="modal-search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="modal-client-search" placeholder="Поиск клиента..." autocomplete="off">
+        <button class="add-client-inline-btn" id="modal-add-new-client" title="Добавить нового клиента">👤+</button>
+      </div>
+      <div class="modal-clients-list" id="modal-clients-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: APPOINTMENT DETAIL ===== -->
+  <div class="modal-overlay hidden" id="modal-appointment" role="dialog" aria-modal="true" aria-label="Запись">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title">Запись</h2>
+        <button class="modal-close" id="modal-appt-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="appt-detail" id="appt-detail-content"></div>
+      <div class="appt-actions" id="appt-actions"></div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: ADD/EDIT CLIENT ===== -->
+  <div class="modal-overlay hidden" id="modal-add-client" role="dialog" aria-modal="true" aria-label="Добавить клиента">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="add-client-modal-title">Добавить клиента</h2>
+        <button class="modal-close" id="modal-add-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="new-client-name">Имя клиента</label>
+        <input type="text" id="new-client-name" placeholder="Введите имя" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="new-client-phone">Номер телефона</label>
+        <input type="tel" id="new-client-phone" placeholder="+998 XX XXX XX XX" autocomplete="off">
+      </div>
+      <button class="btn-primary full-width" id="save-client-btn">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: SETTINGS ===== -->
+  <div class="modal-overlay hidden" id="modal-settings" role="dialog" aria-modal="true" aria-label="Настройки">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title">⚙ Настройки</h2>
+        <button class="modal-close" id="settings-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="setting-price">Цена за стрижку (сум)</label>
+        <input type="number" id="setting-price" placeholder="50000" min="0" step="1000">
+      </div>
+      <div class="form-group">
+        <label for="setting-name">Название барбершопа</label>
+        <input type="text" id="setting-name" placeholder="Барбершоп">
+      </div>
+      <button class="btn-primary full-width" id="save-settings-btn">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- ===== NOTIFICATION TOAST ===== -->
+  <div class="toast hidden" id="toast" role="alert"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
